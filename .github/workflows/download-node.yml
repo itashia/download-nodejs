@@ -6,12 +6,27 @@ on:
 jobs:
   download:
     runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write  # اجازه نوشتن در ریپو
+    
     steps:
-      - name: Download
-        run: wget https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz
+      - name: Checkout repository
+        uses: actions/checkout@v4
       
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: nodejs-binary
-          path: node-v22.11.0-linux-x64.tar.xz
+      - name: Download Node.js
+        run: |
+          wget https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz
+      
+      - name: Create directory (if needed)
+        run: |
+          mkdir -p nodejs-binaries
+          mv node-v22.11.0-linux-x64.tar.xz nodejs-binaries/
+      
+      - name: Commit and push to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nodejs-binaries/node-v22.11.0-linux-x64.tar.xz
+          git commit -m "Add Node.js v22.11.0 binary [skip ci]" || echo "No changes to commit"
+          git push
